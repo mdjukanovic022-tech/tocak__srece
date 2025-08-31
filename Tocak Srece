@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Točak sreće — sportmilica</title>
+<style>
+body { font-family: sans-serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; background: #f9fafb; }
+.container { background: white; padding: 20px; border-radius: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); text-align: center; max-width: 400px; }
+#wheel { width: 300px; height: 300px; border-radius: 50%; border: 5px solid #ccc; margin: 20px auto; background: conic-gradient(#fde68a 0deg 45deg,#bfdbfe 45deg 90deg,#c7f9cc 90deg 135deg,#fecaca 135deg 180deg,#fde68a 180deg 225deg,#bfdbfe 225deg 270deg,#c7f9cc 270deg 315deg,#fecaca 315deg 360deg); transition: transform 5s cubic-bezier(0.25,1,0.25,1); }
+button { background: #16a34a; color: white; border: none; padding: 10px 20px; border-radius: 10px; font-size: 16px; cursor: pointer; }
+input { width: 100%; padding: 8px; margin: 5px 0 10px 0; border-radius: 8px; border: 1px solid #ccc; }
+.checkbox { display: flex; align-items: center; justify-content: center; margin-bottom: 10px; }
+.result { background: #fef3c7; padding: 10px; margin-top: 10px; border-radius: 10px; }
+</style>
+</head>
+<body>
+<div class="container">
+<h1>Točak sreće</h1>
+<div id="formDiv">
+<input type="text" id="name" placeholder="Ime i prezime*" required>
+<input type="email" id="email" placeholder="Email*" required>
+<input type="text" id="insta" placeholder="Instagram (opciono)">
+<div class="checkbox">
+<input type="checkbox" id="consent"> <label for="consent">Saglasan/na sam da se podaci koriste</label>
+</div>
+<button id="submitBtn">Potvrdi podatke</button>
+</div>
+<div id="wheelDiv" style="display:none;">
+<div id="wheel"></div>
+<button id="spinBtn">Zavrti točak</button>
+<div id="result" class="result"></div>
+</div>
+</div>
+<script>
+const prizes = ['5% popust','10% popust','15% popust','Besplatna 1 foto','20% popust','Besplatan Insta reel','25% popust','30% popust'];
+const weights = [18,16,14,12,10,8,6,4];
+const wheel = document.getElementById('wheel');
+const submitBtn = document.getElementById('submitBtn');
+const spinBtn = document.getElementById('spinBtn');
+const formDiv = document.getElementById('formDiv');
+const wheelDiv = document.getElementById('wheelDiv');
+const resultDiv = document.getElementById('result');
+
+submitBtn.onclick = () => {
+  if(!document.getElementById('name').value || !document.getElementById('email').value || !document.getElementById('consent').checked){ alert('Popunite obavezna polja i saglasnost'); return; }
+  formDiv.style.display='none';
+  wheelDiv.style.display='block';
+}
+
+function weightedRandom(){
+  let total = weights.reduce((a,b)=>a+b,0);
+  let r = Math.random()*total;
+  for(let i=0;i<weights.length;i++){ r-=weights[i]; if(r<0) return i; }
+  return weights.length-1;
+}
+
+spinBtn.onclick = () => {
+  let idx = weightedRandom();
+  let angle = idx*45 + 22.5;
+  let turns = 5 + Math.floor(Math.random()*3);
+  let target = turns*360 + (270-angle);
+  wheel.style.transform = `rotate(${target}deg)`;
+  setTimeout(()=>{
+    let code = prizes[idx] + '-' + Math.random().toString(36).substring(2,8).toUpperCase();
+    resultDiv.innerHTML = `Čestitamo! Osvojili ste: <b>${prizes[idx]}</b><br>Kupon: <b>${code}</b>`;
+  },5200);
+}
+</script>
+</body>
+</html>
